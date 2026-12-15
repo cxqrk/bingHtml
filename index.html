@@ -1,332 +1,1886 @@
 <!doctype html>
 <html lang="zh-CN">
-	<head>
-		<meta charset="UTF-8" />
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0" />
-		<title>Bing每日高清壁纸</title>
-		<style>
-			* {
-				padding: 0;
-				margin: 0;
-				box-sizing: border-box;
-			}
-			body {
-				background: #f5f5f5;
-				font-family:
-					-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-			}
-			.wrapper {
-				width: 90%;
-				max-width: 1200px;
-				margin: 30px auto 0;
-			}
-			h1 {
-				font-size: 24px;
-				text-align: center;
-				padding-bottom: 20px;
-				color: #333;
-			}
 
-			.year-tabs {
-				margin-bottom: 15px;
-				display: flex;
-				flex-wrap: wrap;
-				gap: 8px;
-			}
-			.year-tabs a {
-				padding: 8px 16px;
-				background: #fff;
-				border: 1px solid #ddd;
-				border-radius: 6px;
-				color: #666;
-				text-decoration: none;
-				font-size: 14px;
-				cursor: pointer;
-				transition: all 0.2s;
-			}
-			.year-tabs a:hover {
-				background: #f0f0f0;
-			}
-			.year-tabs a.on {
-				background: #3a64ff;
-				color: #fff;
-				border-color: #3a64ff;
-			}
-			.year-tabs a.info-btn {
-				background: #ff9800;
-				color: #fff;
-				border-color: #ff9800;
-			}
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Bing 每日高清壁纸</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.11.6/viewer.min.css" />
+    <style>
+        :root {
+            --bg-canvas: #f5f4f0;
+            --bg-surface: #ffffff;
+            --bg-surface-translucent: rgba(245, 244, 240, 0.88);
+            --bg-muted: #eae8e1;
+            --bg-hover: #e2dfd7;
+            --bg-skeleton-a: #e8e6df;
+            --bg-skeleton-b: #f2f0ea;
 
-			.month-tabs {
-				margin-bottom: 20px;
-				display: flex;
-				flex-wrap: wrap;
-				gap: 6px;
-				padding: 12px;
-				background: #fff;
-				border-radius: 8px;
-			}
-			.month-tabs a {
-				padding: 6px 12px;
-				background: #f5f5f5;
-				border-radius: 4px;
-				color: #666;
-				text-decoration: none;
-				font-size: 13px;
-				cursor: pointer;
-				transition: all 0.2s;
-			}
-			.month-tabs a:hover {
-				background: #e8e8e8;
-			}
-			.month-tabs a.on {
-				background: #3a64ff;
-				color: #fff;
-			}
+            --text-primary: #171614;
+            --text-secondary: #5c5953;
+            --text-tertiary: #87837b;
+            --text-on-accent: #ffffff;
 
-			.image-list {
-				display: grid;
-				grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-				gap: 15px;
-				padding: 20px;
-				background: #fff;
-				border-radius: 8px;
-			}
-			.image-item {
-				text-align: center;
-				cursor: pointer;
-				transition: transform 0.2s;
-			}
-			.image-item:hover {
-				transform: scale(1.02);
-			}
-			.image-item img {
-				width: 100%;
-				height: 120px;
-				object-fit: cover;
-				border-radius: 6px;
-			}
-			.image-item p {
-				margin-top: 8px;
-				font-size: 12px;
-				color: #999;
-			}
+            --accent: #1d4ed8;
+            --accent-hover: #1e40af;
+            --accent-soft: rgba(29, 78, 216, 0.1);
+            --focus-ring: rgba(29, 78, 216, 0.35);
 
-			.info-list {
-				background: #fff;
-				padding: 30px;
-				border-radius: 8px;
-			}
-			.info-list li {
-				line-height: 2;
-				color: #666;
-				font-size: 14px;
-			}
-		</style>
-	</head>
-	<body>
-		<div class="wrapper">
-			<h1>Bing每日高清壁纸</h1>
-			<div class="holder">
-				<div
-					class="year-tabs"
-					id="year-tabs"></div>
-				<div
-					class="tabs-content"
-					id="tabs-content"></div>
-			</div>
-		</div>
+            --border-subtle: rgba(23, 22, 20, 0.09);
+            --border-strong: rgba(23, 22, 20, 0.16);
+            --shadow-elevated: 0 12px 32px -12px rgba(23, 22, 20, 0.12), 0 2px 6px rgba(23, 22, 20, 0.04);
 
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/moment.min.js"></script>
-		<link
-			rel="stylesheet"
-			href="https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.11.6/viewer.min.css" />
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.11.6/viewer.min.js"></script>
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-pill: 999px;
 
-		<script>
-			var CONFIG = {
-				projectStartDate: "2022-12-21",
-				imagePath: "//in-static.ddup.in/images",
-				placeholderImage:
-					"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgwIiBoZWlnaHQ9IjEyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZWVlIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRjYwNjAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCI+Tm8gSW1hZ2U8L3RleHQ+PC9zdmc+",
-			};
+            --container-max: 1360px;
+            --gutter: clamp(16px, 3vw, 36px);
+            --grid-cols: 3;
 
-			var projectDate = moment(CONFIG.projectStartDate);
-			var currentYear = moment().year();
-			var currentMonth = (moment().month() + 1).toString().padStart(2, "0");
-			var currentViewer = null;
+            --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
 
-			function init() {
-				renderYearTabs();
-				loadImages(currentYear, currentMonth);
-			}
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        }
 
-			function renderYearTabs() {
-				var html = '<a class="info-btn" data-id="info">项目说明</a>';
-				var startYear = projectDate.year();
-				var endYear = moment().year();
+        [data-theme="dark"] {
+            --bg-canvas: #0f1012;
+            --bg-surface: #181a1e;
+            --bg-surface-translucent: rgba(15, 16, 18, 0.86);
+            --bg-muted: #22252b;
+            --bg-hover: #2c3038;
+            --bg-skeleton-a: #1e2025;
+            --bg-skeleton-b: #272a31;
 
-				for (var year = endYear; year >= startYear; year--) {
-					var active = year === currentYear ? ' class="on"' : "";
-					html += "<a" + active + ' data-year="' + year + '">' + year + "</a>";
-				}
+            --text-primary: #f3f1ec;
+            --text-secondary: #a8a49c;
+            --text-tertiary: #75726b;
+            --text-on-accent: #ffffff;
 
-				$("#year-tabs").html(html);
-			}
+            --accent: #4f83ff;
+            --accent-hover: #6b97ff;
+            --accent-soft: rgba(79, 131, 255, 0.16);
+            --focus-ring: rgba(79, 131, 255, 0.45);
 
-			function renderMonthTabs(year, activeMonth) {
-				var html = "";
-				var maxMonth = 12;
-				var startMonth = 1;
+            --border-subtle: rgba(243, 241, 236, 0.09);
+            --border-strong: rgba(243, 241, 236, 0.18);
+            --shadow-elevated: 0 18px 40px -16px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
 
-				if (year === moment().year()) {
-					maxMonth = moment().month() + 1;
-				}
-				if (year === projectDate.year()) {
-					startMonth = projectDate.month() + 1;
-				}
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-				for (var month = maxMonth; month >= startMonth; month--) {
-					var m = month.toString().padStart(2, "0");
-					var active = m === activeMonth ? ' class="on"' : "";
-					html +=
-						"<a" +
-						active +
-						' data-year="' +
-						year +
-						'" data-month="' +
-						m +
-						'">' +
-						month +
-						"月</a>";
-				}
+        [hidden] {
+            display: none !important;
+        }
 
-				return html;
-			}
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
 
-			function loadImages(year, month) {
-				currentYear = year;
-				currentMonth = month;
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
 
-				if (currentViewer) {
-					currentViewer.destroy();
-					currentViewer = null;
-				}
+        ::selection {
+            background-color: var(--accent-soft);
+            color: var(--text-primary);
+        }
 
-				var monthTabsHtml = renderMonthTabs(year, month);
-				$("#tabs-content").html(
-					'<div class="month-tabs">' +
-						monthTabsHtml +
-						'</div><div class="image-list" id="image-list"></div>',
-				);
+        /* 精致自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 6px;
+        }
 
-				var listHtml = "";
-				var startDate = moment(year + "-" + month + "-01").endOf("month");
-				var endDate = moment(year + "-" + month + "-01");
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
 
-				if (
-					year === moment().year() &&
-					month === (moment().month() + 1).toString().padStart(2, "0")
-				) {
-					startDate = moment();
-				}
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: var(--radius-pill);
+        }
 
-				var count = 0;
-				while (startDate.isSameOrAfter(endDate) && count < 40) {
-					var dateStr = startDate.format("YYYY-MM-DD");
-					var imgUrl =
-						CONFIG.imagePath + "/" + startDate.format("YYYY/MM/DD") + ".jpg";
-					listHtml +=
-						'<div class="image-item"><img src="' +
-						imgUrl +
-						'" data-src="' +
-						imgUrl +
-						'" alt="' +
-						dateStr +
-						'" onerror="this.src=\'' +
-						CONFIG.placeholderImage +
-						"'\"><p>" +
-						dateStr +
-						"</p></div>";
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-tertiary);
+        }
 
-					if (dateStr === projectDate.format("YYYY-MM-DD")) break;
-					startDate.subtract(1, "days");
-					count++;
-				}
+        button,
+        a {
+            font: inherit;
+            color: inherit;
+        }
 
-				$("#image-list").html(listHtml);
+        button {
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
 
-				currentViewer = new Viewer(document.getElementById("image-list"), {
-					url: "data-src",
-					toolbar: true,
-					zoomable: true,
-					rotatable: true,
-					scalable: true,
-					fullscreen: true,
-					keyboard: true,
-				});
-			}
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 4px var(--focus-ring);
+        }
 
-			function showInfo() {
-				if (currentViewer) {
-					currentViewer.destroy();
-					currentViewer = null;
-				}
-				$("#tabs-content").html(
-					'<ul class="info-list"><li>在免费的vercel.com上部署一个node的serverless服务，获取bing.cn当天的背景图片</li><li>在免费的github.com上新建一个项目bingHtml项目，并配置好api权限，使得vercel上的服务可以通过token提交文件到bingHtml项目</li><li>在免费的github.com上新建一个bingcn项目，利用action workflows每天定时运行vercel上的项目，即保存下来每天的高清图片</li><li>设置bingHtml为公开项目，根据图片命名规则编写本页显示代码</li></ul>',
-				);
-			}
+        .container {
+            width: 100%;
+            max-width: var(--container-max);
+            margin: 0 auto;
+            padding-inline: var(--gutter);
+        }
 
-			$(function () {
-				init();
+        /* ========== 页眉 ========== */
+        .site-header {
+            padding-top: clamp(20px, 3vw, 32px);
+            padding-bottom: 16px;
+        }
 
-				$("#year-tabs").on("click", "a[data-year]", function () {
-					var year = parseInt($(this).attr("data-year"));
-					$("#year-tabs a").removeClass("on");
-					$(this).addClass("on");
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
 
-					var nowYear = moment().year();
-					var projectYear = projectDate.year();
-					var firstMonth;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
 
-					if (year === nowYear) {
-						firstMonth = (moment().month() + 1).toString().padStart(2, "0");
-					} else if (year === projectYear) {
-						firstMonth = (projectDate.month() + 1).toString().padStart(2, "0");
-					} else {
-						firstMonth = "12";
-					}
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background: var(--bg-surface);
+            display: grid;
+            place-items: center;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
 
-					loadImages(year, firstMonth);
-					return false;
-				});
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
 
-				$("#year-tabs").on("click", 'a[data-id="info"]', function () {
-					$("#year-tabs a").removeClass("on");
-					$(this).addClass("on");
-					showInfo();
-					return false;
-				});
+        .brand-title {
+            font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
 
-				$("#tabs-content").on(
-					"click",
-					".month-tabs a[data-month]",
-					function () {
-						var year = parseInt($(this).attr("data-year"));
-						var month = $(this).attr("data-month");
+        .brand-meta {
+            font-size: 0.78rem;
+            color: var(--text-tertiary);
+            font-variant-numeric: tabular-nums;
+        }
 
-						$(".month-tabs a").removeClass("on");
-						$(this).addClass("on");
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-						loadImages(year, month);
-						return false;
-					},
-				);
-			});
-		</script>
-	</body>
+        .action-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .action-pill:hover {
+            background: var(--bg-muted);
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .action-pill[aria-pressed="true"] {
+            background: var(--text-primary);
+            color: var(--bg-canvas);
+            border-color: var(--text-primary);
+        }
+
+        .icon-btn {
+            width: 36px;
+            padding: 0;
+            justify-content: center;
+        }
+
+        #theme-icon-sun {
+            display: none;
+        }
+
+        #theme-icon-moon {
+            display: block;
+        }
+
+        [data-theme="dark"] #theme-icon-sun {
+            display: block;
+        }
+
+        [data-theme="dark"] #theme-icon-moon {
+            display: none;
+        }
+
+        /* ========== 粘性时间轴筛选栏 ========== */
+        .archive-nav {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: var(--bg-surface-translucent);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .archive-nav-inner {
+            padding-block: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-row-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .year-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding: 2px;
+        }
+
+        .year-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .year-btn {
+            height: 34px;
+            padding: 0 14px;
+            border-radius: var(--radius-pill);
+            font-size: 0.875rem;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-secondary);
+            background: transparent;
+            border: 1px solid transparent;
+            white-space: nowrap;
+            transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .year-btn:hover {
+            background: var(--bg-muted);
+            color: var(--text-primary);
+        }
+
+        .year-btn[aria-current="true"] {
+            background: var(--accent);
+            color: var(--text-on-accent);
+            border-color: var(--accent);
+        }
+
+        .nav-controls-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .archive-count {
+            font-size: 0.8125rem;
+            color: var(--text-tertiary);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .density-switch {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-muted);
+            gap: 2px;
+        }
+
+        .density-btn {
+            width: 30px;
+            height: 26px;
+            display: grid;
+            place-items: center;
+            border-radius: 4px;
+            color: var(--text-tertiary);
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+
+        .density-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .density-btn[aria-pressed="true"] {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .month-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding-bottom: 2px;
+        }
+
+        .month-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .month-btn {
+            height: 30px;
+            padding: 0 11px;
+            border-radius: var(--radius-sm);
+            font-size: 0.8125rem;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-secondary);
+            background: transparent;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+
+        .month-btn:hover {
+            background: var(--bg-muted);
+            color: var(--text-primary);
+        }
+
+        .month-btn[aria-current="true"] {
+            background: var(--text-primary);
+            color: var(--bg-canvas);
+            font-weight: 500;
+        }
+
+        /* ========== 主体内容区 ========== */
+        .main-content {
+            flex: 1;
+            padding-top: clamp(24px, 3.5vw, 40px);
+            padding-bottom: clamp(48px, 6vw, 80px);
+        }
+
+        /* ========== 首屏精选焦点壁纸 ========== */
+        .spotlight {
+            display: grid;
+            grid-template-columns: minmax(0, 1.72fr) minmax(260px, 1fr);
+            gap: clamp(20px, 3vw, 40px);
+            align-items: end;
+            padding-bottom: clamp(28px, 4vw, 48px);
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: clamp(24px, 3.5vw, 40px);
+        }
+
+        .spotlight-media {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            background: var(--bg-skeleton-a);
+            border: 1px solid var(--border-subtle);
+            cursor: zoom-in;
+        }
+
+        .spotlight-media::before,
+        .card-frame::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(105deg, var(--bg-skeleton-a) 25%, var(--bg-skeleton-b) 50%, var(--bg-skeleton-a) 75%);
+            background-size: 220% 100%;
+            animation: shimmer 1.6s infinite linear;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .is-loaded::before,
+        .is-broken::before {
+            opacity: 0;
+            animation: none;
+        }
+
+        .spotlight-media img,
+        .card-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            opacity: 0;
+            transform: scale(1.01);
+            transition: opacity 0.45s var(--ease-out-expo), transform 0.6s var(--ease-out-expo);
+        }
+
+        .is-loaded img {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .spotlight-media:hover img {
+            transform: scale(1.022);
+        }
+
+        .zoom-hint {
+            position: absolute;
+            right: 14px;
+            bottom: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            background: rgba(15, 16, 18, 0.72);
+            color: #ffffff;
+            font-size: 0.78rem;
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            pointer-events: none;
+        }
+
+        .spotlight-media:hover .zoom-hint {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .spotlight-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 4px;
+        }
+
+        .spotlight-day-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+        }
+
+        .spotlight-day {
+            font-size: clamp(3rem, 5.2vw, 4.5rem);
+            font-weight: 600;
+            letter-spacing: -0.04em;
+            line-height: 0.95;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-primary);
+        }
+
+        .spotlight-date-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .spotlight-ym {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .spotlight-weekday {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .spotlight-meta-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 0.825rem;
+            color: var(--text-secondary);
+        }
+
+        .spotlight-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .spotlight-meta-row dt {
+            color: var(--text-tertiary);
+        }
+
+        .spotlight-meta-row dd {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            word-break: break-all;
+            text-align: right;
+        }
+
+        .spotlight-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 20px;
+            border-radius: var(--radius-pill);
+            background: var(--accent);
+            color: var(--text-on-accent);
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            height: 40px;
+            padding: 0 18px;
+            border-radius: var(--radius-pill);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-muted);
+        }
+
+        .btn-primary:disabled,
+        .btn-secondary[aria-disabled="true"] {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        /* ========== 画廊网格 ========== */
+        .section-bar {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .section-heading {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .section-note {
+            font-size: 0.8125rem;
+            color: var(--text-tertiary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+            gap: clamp(18px, 2.2vw, 28px) clamp(16px, 2vw, 24px);
+        }
+
+        .wallpaper-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background: var(--bg-skeleton-a);
+            border: 1px solid var(--border-subtle);
+            cursor: zoom-in;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card-frame:hover {
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-elevated);
+        }
+
+        .card-frame:hover img {
+            transform: scale(1.035);
+        }
+
+        .card-frame.is-broken,
+        .spotlight-media.is-broken {
+            cursor: default;
+            background: var(--bg-muted);
+        }
+
+        .card-frame.is-broken:hover {
+            box-shadow: none;
+            border-color: var(--border-subtle);
+        }
+
+        .broken-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px;
+            text-align: center;
+            color: var(--text-tertiary);
+            font-size: 0.8125rem;
+        }
+
+        .broken-placeholder svg {
+            opacity: 0.55;
+        }
+
+        .card-caption {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-inline: 2px;
+        }
+
+        .card-date-group {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .card-date {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .card-weekday {
+            font-size: 0.78rem;
+            color: var(--text-tertiary);
+            white-space: nowrap;
+        }
+
+        .card-open-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            color: var(--text-tertiary);
+            text-decoration: none;
+            transition: background-color 0.18s ease, color 0.18s ease;
+            flex-shrink: 0;
+        }
+
+        .card-open-link:hover {
+            background: var(--bg-muted);
+            color: var(--text-primary);
+        }
+
+        .is-broken + .card-caption .card-open-link {
+            display: none;
+        }
+
+        /* ========== 跨月翻阅 ========== */
+        .month-pager {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: clamp(36px, 5vw, 56px);
+            padding-top: 24px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .pager-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 16px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-variant-numeric: tabular-nums;
+            transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .pager-btn:hover:not(:disabled) {
+            background: var(--bg-muted);
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .pager-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        /* ========== 项目说明视图 ========== */
+        .info-view {
+            max-width: 780px;
+            margin: 0 auto;
+        }
+
+        .info-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .info-title {
+            font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .info-steps {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .info-step {
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+            padding: 20px 22px;
+            border-radius: var(--radius-md);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .step-num {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-pill);
+            background: var(--bg-muted);
+            color: var(--text-primary);
+            display: grid;
+            place-items: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .step-body {
+            font-size: 0.95rem;
+            line-height: 1.75;
+            color: var(--text-secondary);
+            padding-top: 4px;
+        }
+
+        /* ========== 页脚 ========== */
+        .site-footer {
+            border-top: 1px solid var(--border-subtle);
+            padding-block: 24px;
+            font-size: 0.8125rem;
+            color: var(--text-tertiary);
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .back-to-top {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+
+        .back-to-top:hover {
+            background: var(--bg-muted);
+            color: var(--text-primary);
+        }
+
+        /* ========== Viewer.js 视觉定制 ========== */
+        .viewer-backdrop {
+            background-color: rgba(10, 11, 13, 0.92);
+        }
+
+        .viewer-title {
+            font-family: var(--font-sans);
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.85);
+            letter-spacing: 0.01em;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* ========== 响应式断点 ========== */
+        @media (max-width: 1080px) {
+            .spotlight {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .spotlight-info {
+                gap: 16px;
+            }
+
+            .image-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .density-switch {
+                display: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .site-header {
+                padding-top: 14px;
+                padding-bottom: 12px;
+            }
+
+            .header-inner {
+                flex-wrap: nowrap;
+                gap: 10px;
+            }
+
+            .brand {
+                gap: 10px;
+                min-width: 0;
+            }
+
+            .brand-mark {
+                width: 32px;
+                height: 32px;
+            }
+
+            .brand-title {
+                font-size: 1.02rem;
+                white-space: nowrap;
+            }
+
+            .brand-meta {
+                font-size: 0.72rem;
+                white-space: nowrap;
+            }
+
+            .header-actions {
+                gap: 6px;
+                flex-shrink: 0;
+            }
+
+            .action-pill {
+                height: 38px;
+                padding: 0 11px;
+                font-size: 0.8rem;
+                white-space: nowrap;
+            }
+
+            .action-pill svg {
+                width: 14px;
+                height: 14px;
+            }
+
+            .icon-btn {
+                width: 38px;
+                padding: 0;
+            }
+
+            .archive-nav-inner {
+                padding-block: 10px;
+                gap: 8px;
+            }
+
+            .year-btn {
+                height: 38px;
+                padding: 0 14px;
+            }
+
+            .month-btn {
+                height: 36px;
+                padding: 0 13px;
+                font-size: 0.85rem;
+            }
+
+            .archive-count {
+                display: none;
+            }
+
+            .image-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .spotlight-actions {
+                width: 100%;
+            }
+
+            .spotlight-actions .btn-primary,
+            .spotlight-actions .btn-secondary {
+                flex: 1;
+            }
+
+            .info-step {
+                grid-template-columns: 34px minmax(0, 1fr);
+                gap: 12px;
+                padding: 16px;
+            }
+
+            .month-pager {
+                gap: 10px;
+            }
+
+            .pager-btn {
+                padding: 0 12px;
+                font-size: 0.8125rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="#top" id="brand-home" aria-label="Bing 每日高清壁纸，返回最新归档">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                        <circle cx="8.5" cy="9.5" r="1.5" />
+                        <path d="M21 15l-5-5L5 20" />
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <h1 class="brand-title">Bing 每日高清壁纸</h1>
+                    <span class="brand-meta" id="archive-span">2022.12.21 起每日归档</span>
+                </span>
+            </a>
+
+            <div class="header-actions">
+                <button type="button" class="action-pill" id="info-toggle" aria-pressed="false">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 16v-4" />
+                        <path d="M12 8h.01" />
+                    </svg>
+                    <span>项目说明</span>
+                </button>
+                <button type="button" class="action-pill icon-btn" id="theme-toggle" aria-label="切换明暗主题" title="切换明暗主题">
+                    <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                    </svg>
+                    <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="archive-nav" aria-label="按年份和月份浏览壁纸">
+        <div class="container archive-nav-inner">
+            <div class="nav-row-top">
+                <div class="year-tabs" id="year-tabs" role="tablist" aria-label="年份选择"></div>
+
+                <div class="nav-controls-right">
+                    <span class="archive-count" id="archive-count" aria-live="polite"></span>
+                    <div class="density-switch" id="density-switch" role="group" aria-label="网格密度">
+                        <button type="button" class="density-btn" data-cols="2" aria-pressed="false" title="宽幅 2 列" aria-label="宽幅 2 列视图">
+                            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                                <rect x="1.5" y="2.5" width="5.5" height="11" rx="1" />
+                                <rect x="9" y="2.5" width="5.5" height="11" rx="1" />
+                            </svg>
+                        </button>
+                        <button type="button" class="density-btn" data-cols="3" aria-pressed="true" title="标准 3 列" aria-label="标准 3 列视图">
+                            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                                <rect x="1.5" y="2.5" width="3.3" height="11" rx="0.8" />
+                                <rect x="6.35" y="2.5" width="3.3" height="11" rx="0.8" />
+                                <rect x="11.2" y="2.5" width="3.3" height="11" rx="0.8" />
+                            </svg>
+                        </button>
+                        <button type="button" class="density-btn" data-cols="4" aria-pressed="false" title="紧凑 4 列" aria-label="紧凑 4 列视图">
+                            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">
+                                <rect x="1.5" y="2.5" width="2.2" height="11" rx="0.6" />
+                                <rect x="5.1" y="2.5" width="2.2" height="11" rx="0.6" />
+                                <rect x="8.7" y="2.5" width="2.2" height="11" rx="0.6" />
+                                <rect x="12.3" y="2.5" width="2.2" height="11" rx="0.6" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="month-row" id="month-tabs" aria-label="月份选择"></div>
+        </div>
+    </nav>
+
+    <main class="main-content" id="main-content">
+        <div class="container" id="view-root"></div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>Bing 每日高清壁纸归档 · 自 2022-12-21 起</span>
+            <button type="button" class="back-to-top" id="back-to-top">
+                <span>回到顶部</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 19V5" />
+                    <path d="M5 12l7-7 7 7" />
+                </svg>
+            </button>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.11.6/viewer.min.js"></script>
+    <script>
+        (function () {
+            "use strict";
+
+            var CONFIG = {
+                projectStartDate: "2022-12-21",
+                imagePath: "//in-static.ddup.in/images",
+            };
+
+            var WEEKDAYS = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+            var WEEKDAYS_SHORT = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+            var INFO_STEPS = [
+                "在免费的vercel.com上部署一个node的serverless服务，获取bing.cn当天的背景图片",
+                "在免费的github.com上新建一个项目bingHtml项目，并配置好api权限，使得vercel上的服务可以通过token提交文件到bingHtml项目",
+                "在免费的github.com上新建一个bingcn项目，利用action workflows每天定时运行vercel上的项目，即保存下来每天的高清图片",
+                "设置bingHtml为公开项目，根据图片命名规则编写本页显示代码",
+            ];
+
+            function parseLocalDate(dateStr) {
+                var parts = dateStr.split("-").map(Number);
+                return new Date(parts[0], parts[1] - 1, parts[2]);
+            }
+
+            function pad2(num) {
+                return String(num).padStart(2, "0");
+            }
+
+            function formatDate(date) {
+                return (
+                    date.getFullYear() +
+                    "-" +
+                    pad2(date.getMonth() + 1) +
+                    "-" +
+                    pad2(date.getDate())
+                );
+            }
+
+            function resolveImageBase() {
+                if (CONFIG.imagePath.indexOf("//") === 0) {
+                    return "https:" + CONFIG.imagePath;
+                }
+                return CONFIG.imagePath;
+            }
+
+            var startDate = parseLocalDate(CONFIG.projectStartDate);
+            var startYear = startDate.getFullYear();
+            var startMonth = startDate.getMonth() + 1;
+
+            var now = new Date();
+            var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            var nowYear = today.getFullYear();
+            var nowMonth = today.getMonth() + 1;
+
+            var state = {
+                year: nowYear,
+                month: nowMonth,
+                mode: "gallery", // "gallery" | "info"
+                cols: 3,
+                viewer: null,
+            };
+
+            var els = {
+                yearTabs: document.getElementById("year-tabs"),
+                monthTabs: document.getElementById("month-tabs"),
+                viewRoot: document.getElementById("view-root"),
+                archiveCount: document.getElementById("archive-count"),
+                archiveSpan: document.getElementById("archive-span"),
+                infoToggle: document.getElementById("info-toggle"),
+                themeToggle: document.getElementById("theme-toggle"),
+                brandHome: document.getElementById("brand-home"),
+                backToTop: document.getElementById("back-to-top"),
+                densitySwitch: document.getElementById("density-switch"),
+                densityBtns: document.querySelectorAll(".density-btn"),
+            };
+
+            function getMonthBounds(year) {
+                var minM = year === startYear ? startMonth : 1;
+                var maxM = year === nowYear ? nowMonth : 12;
+                return { min: minM, max: maxM };
+            }
+
+            function isValidYearMonth(year, month) {
+                if (!Number.isInteger(year) || !Number.isInteger(month)) return false;
+                if (year < startYear || year > nowYear) return false;
+                var bounds = getMonthBounds(year);
+                return month >= bounds.min && month <= bounds.max;
+            }
+
+            function getDefaultMonthForYear(year) {
+                if (year === nowYear) return nowMonth;
+                if (year === startYear) return startMonth;
+                return 12;
+            }
+
+            function getMonthItems(year, month) {
+                var lastDayOfMonth = new Date(year, month, 0);
+                var cursor =
+                    year === nowYear && month === nowMonth
+                        ? new Date(today.getTime())
+                        : lastDayOfMonth;
+                var firstDayOfMonth = new Date(year, month - 1, 1);
+                var base = resolveImageBase();
+                var items = [];
+
+                while (cursor >= firstDayOfMonth && cursor >= startDate) {
+                    var y = cursor.getFullYear();
+                    var m = pad2(cursor.getMonth() + 1);
+                    var d = pad2(cursor.getDate());
+                    var dateStr = y + "-" + m + "-" + d;
+                    var relPath = y + "/" + m + "/" + d + ".jpg";
+                    items.push({
+                        dateStr: dateStr,
+                        year: y,
+                        month: cursor.getMonth() + 1,
+                        day: d,
+                        weekdayFull: WEEKDAYS[cursor.getDay()],
+                        weekdayShort: WEEKDAYS_SHORT[cursor.getDay()],
+                        relPath: relPath,
+                        url: base + "/" + relPath,
+                    });
+                    cursor.setDate(cursor.getDate() - 1);
+                }
+
+                return items;
+            }
+
+            function getAdjacentMonth(year, month, delta) {
+                var d = new Date(year, month - 1 + delta, 1);
+                var nextY = d.getFullYear();
+                var nextM = d.getMonth() + 1;
+                if (!isValidYearMonth(nextY, nextM)) return null;
+                return { year: nextY, month: nextM };
+            }
+
+            function destroyViewer() {
+                if (state.viewer) {
+                    state.viewer.destroy();
+                    state.viewer = null;
+                }
+            }
+
+            function syncHash() {
+                if (state.mode === "info") {
+                    history.replaceState(null, "", "#info");
+                } else {
+                    history.replaceState(null, "", "#" + state.year + "-" + pad2(state.month));
+                }
+            }
+
+            function parseInitialHash() {
+                var hash = window.location.hash.replace(/^#/, "");
+                if (hash === "info") {
+                    state.mode = "info";
+                    return;
+                }
+                var match = /^(\d{4})-(\d{2})$/.exec(hash);
+                if (match) {
+                    var y = parseInt(match[1], 10);
+                    var m = parseInt(match[2], 10);
+                    if (isValidYearMonth(y, m)) {
+                        state.year = y;
+                        state.month = m;
+                    }
+                }
+            }
+
+            function renderYearTabs() {
+                var frag = document.createDocumentFragment();
+                for (var y = nowYear; y >= startYear; y--) {
+                    var btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "year-btn";
+                    btn.dataset.year = String(y);
+                    btn.textContent = y + "年";
+                    if (state.mode === "gallery" && y === state.year) {
+                        btn.setAttribute("aria-current", "true");
+                    }
+                    frag.appendChild(btn);
+                }
+                els.yearTabs.innerHTML = "";
+                els.yearTabs.appendChild(frag);
+            }
+
+            function renderMonthTabs() {
+                if (state.mode === "info") {
+                    els.monthTabs.hidden = true;
+                    return;
+                }
+                els.monthTabs.hidden = false;
+                var bounds = getMonthBounds(state.year);
+                var frag = document.createDocumentFragment();
+                for (var m = bounds.max; m >= bounds.min; m--) {
+                    var btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "month-btn";
+                    btn.dataset.month = String(m);
+                    btn.textContent = m + "月";
+                    if (m === state.month) {
+                        btn.setAttribute("aria-current", "true");
+                    }
+                    frag.appendChild(btn);
+                }
+                els.monthTabs.innerHTML = "";
+                els.monthTabs.appendChild(frag);
+            }
+
+            function createBrokenPlaceholder(dateStr) {
+                var div = document.createElement("div");
+                div.className = "broken-placeholder";
+                div.innerHTML =
+                    '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<rect x="3" y="4" width="18" height="16" rx="2"/>' +
+                    '<path d="M3 16l5-5 4 4 3-3 6 6"/>' +
+                    '<path d="M2 2l20 20"/>' +
+                    "</svg>" +
+                    "<span>" +
+                    dateStr +
+                    " 暂无归档</span>";
+                return div;
+            }
+
+            function bindImageLifecycle(img, container, item, onBrokenExtra) {
+                function markLoaded() {
+                    container.classList.add("is-loaded");
+                }
+                function markBroken() {
+                    if (img.dataset.broken === "true") return;
+                    img.dataset.broken = "true";
+                    img.removeAttribute("data-preview");
+                    img.style.display = "none";
+                    container.classList.add("is-broken");
+                    container.appendChild(createBrokenPlaceholder(item.dateStr));
+                    if (typeof onBrokenExtra === "function") {
+                        onBrokenExtra();
+                    }
+                }
+
+                img.addEventListener("load", markLoaded, { once: true });
+                img.addEventListener("error", markBroken, { once: true });
+
+                if (img.complete) {
+                    if (img.naturalWidth > 0) {
+                        markLoaded();
+                    } else {
+                        markBroken();
+                    }
+                }
+            }
+
+            function initViewer(rootEl) {
+                destroyViewer();
+                if (typeof window.Viewer !== "function") return;
+
+                state.viewer = new window.Viewer(rootEl, {
+                    url: "data-src",
+                    filter: function (image) {
+                        return (
+                            image.dataset.preview === "true" &&
+                            image.dataset.broken !== "true"
+                        );
+                    },
+                    title: function (image) {
+                        return image.alt || "";
+                    },
+                    toolbar: {
+                        zoomIn: 1,
+                        zoomOut: 1,
+                        oneToOne: 1,
+                        reset: 1,
+                        prev: 1,
+                        play: 0,
+                        next: 1,
+                        rotateLeft: 1,
+                        rotateRight: 1,
+                        flipHorizontal: 0,
+                        flipVertical: 0,
+                    },
+                    navbar: true,
+                    zoomable: true,
+                    rotatable: true,
+                    scalable: true,
+                    fullscreen: true,
+                    keyboard: true,
+                    transition: true,
+                });
+            }
+
+            function renderGallery() {
+                destroyViewer();
+                var items = getMonthItems(state.year, state.month);
+                els.archiveCount.textContent =
+                    state.year + "年" + state.month + "月 · 共 " + items.length + " 幅";
+
+                els.viewRoot.innerHTML = "";
+                if (items.length === 0) {
+                    els.viewRoot.innerHTML =
+                        '<p style="color: var(--text-secondary); padding: 48px 0; text-align: center;">该月份暂无归档记录</p>';
+                    return;
+                }
+
+                var galleryRoot = document.createElement("div");
+                galleryRoot.id = "gallery-root";
+
+                var showSpotlight =
+                    state.year === nowYear && state.month === nowMonth;
+
+                // 1. 仅当前月份显示首屏精选焦点壁纸
+                if (showSpotlight) {
+                    var lead = items[0];
+                    var spotlight = document.createElement("section");
+                    spotlight.className = "spotlight";
+                    spotlight.setAttribute("aria-label", "当月最新壁纸");
+
+                    var mediaBox = document.createElement("div");
+                    mediaBox.className = "spotlight-media";
+
+                    var leadImg = document.createElement("img");
+                    leadImg.src = lead.url;
+                    leadImg.dataset.src = lead.url;
+                    leadImg.dataset.preview = "true";
+                    leadImg.alt = lead.dateStr + " · " + lead.weekdayFull;
+                    leadImg.decoding = "async";
+                    leadImg.fetchPriority = "high";
+
+                    var zoomHint = document.createElement("span");
+                    zoomHint.className = "zoom-hint";
+                    zoomHint.innerHTML =
+                        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                        '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/>' +
+                        "</svg><span>查看大图</span>";
+
+                    mediaBox.appendChild(leadImg);
+                    mediaBox.appendChild(zoomHint);
+
+                    var infoBox = document.createElement("div");
+                    infoBox.className = "spotlight-info";
+
+                    var dayWrap = document.createElement("div");
+                    dayWrap.className = "spotlight-day-wrap";
+                    dayWrap.innerHTML =
+                        '<span class="spotlight-day">' +
+                        lead.day +
+                        '</span><div class="spotlight-date-stack"><span class="spotlight-ym">' +
+                        lead.year +
+                        "年" +
+                        lead.month +
+                        '月</span><span class="spotlight-weekday">' +
+                        lead.weekdayFull +
+                        "</span></div>";
+
+                    var metaList = document.createElement("dl");
+                    metaList.className = "spotlight-meta-list";
+                    metaList.innerHTML =
+                        '<div class="spotlight-meta-row"><dt>归档日期</dt><dd>' +
+                        lead.dateStr +
+                        "</dd></div>" +
+                        '<div class="spotlight-meta-row"><dt>文件路径</dt><dd>' +
+                        lead.relPath +
+                        "</dd></div>";
+
+                    var actions = document.createElement("div");
+                    actions.className = "spotlight-actions";
+
+                    var previewBtn = document.createElement("button");
+                    previewBtn.type = "button";
+                    previewBtn.className = "btn-primary";
+                    previewBtn.innerHTML =
+                        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                        '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>' +
+                        "</svg><span>全屏赏图</span>";
+
+                    previewBtn.addEventListener("click", function () {
+                        if (leadImg.dataset.broken === "true") return;
+                        if (state.viewer) {
+                            leadImg.click();
+                        } else {
+                            window.open(lead.url, "_blank", "noopener,noreferrer");
+                        }
+                    });
+
+                    var openRawLink = document.createElement("a");
+                    openRawLink.className = "btn-secondary";
+                    openRawLink.href = lead.url;
+                    openRawLink.target = "_blank";
+                    openRawLink.rel = "noopener noreferrer";
+                    openRawLink.innerHTML =
+                        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                        '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>' +
+                        '<polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>' +
+                        "</svg><span>打开原图</span>";
+
+                    actions.appendChild(previewBtn);
+                    actions.appendChild(openRawLink);
+
+                    infoBox.appendChild(dayWrap);
+                    infoBox.appendChild(metaList);
+                    infoBox.appendChild(actions);
+
+                    bindImageLifecycle(leadImg, mediaBox, lead, function () {
+                        zoomHint.hidden = true;
+                        previewBtn.disabled = true;
+                        openRawLink.setAttribute("aria-disabled", "true");
+                    });
+
+                    spotlight.appendChild(mediaBox);
+                    spotlight.appendChild(infoBox);
+                    galleryRoot.appendChild(spotlight);
+                }
+
+                // 2. 壁纸网格列表（当前月份展示其余壁纸，其他月份直接展示整月）
+                var gridItems = showSpotlight ? items.slice(1) : items;
+                if (gridItems.length > 0) {
+                    var section = document.createElement("section");
+                    section.setAttribute(
+                        "aria-label",
+                        showSpotlight ? "本月其余归档壁纸" : "当月归档壁纸"
+                    );
+
+                    var bar = document.createElement("div");
+                    bar.className = "section-bar";
+                    bar.innerHTML =
+                        '<h2 class="section-heading">' +
+                        state.year +
+                        "年" +
+                        state.month +
+                        "月归档</h2>" +
+                        '<span class="section-note">' +
+                        (showSpotlight ? "其余 " : "共 ") +
+                        gridItems.length +
+                        " 幅 · 点击可放大浏览</span>";
+
+                    var grid = document.createElement("div");
+                    grid.className = "image-grid";
+
+                    var frag = document.createDocumentFragment();
+                    gridItems.forEach(function (item, idx) {
+                        var card = document.createElement("article");
+                        card.className = "wallpaper-card";
+
+                        var frame = document.createElement("div");
+                        frame.className = "card-frame";
+
+                        var img = document.createElement("img");
+                        img.src = item.url;
+                        img.dataset.src = item.url;
+                        img.dataset.preview = "true";
+                        img.alt = item.dateStr + " · " + item.weekdayFull;
+                        if (showSpotlight || idx >= 6) {
+                            img.loading = "lazy";
+                        }
+                        img.decoding = "async";
+
+                        frame.appendChild(img);
+                        bindImageLifecycle(img, frame, item);
+
+                        var caption = document.createElement("div");
+                        caption.className = "card-caption";
+                        caption.innerHTML =
+                            '<div class="card-date-group">' +
+                            '<span class="card-date">' +
+                            item.dateStr +
+                            "</span>" +
+                            '<span class="card-weekday">' +
+                            item.weekdayShort +
+                            "</span>" +
+                            "</div>" +
+                            '<a class="card-open-link" href="' +
+                            item.url +
+                            '" target="_blank" rel="noopener noreferrer" aria-label="在新窗口打开 ' +
+                            item.dateStr +
+                            ' 原图">' +
+                            "<span>原图</span>" +
+                            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                            '<path d="M7 17L17 7M7 7h10v10"/>' +
+                            "</svg></a>";
+
+                        card.appendChild(frame);
+                        card.appendChild(caption);
+                        frag.appendChild(card);
+                    });
+
+                    grid.appendChild(frag);
+                    section.appendChild(bar);
+                    section.appendChild(grid);
+                    galleryRoot.appendChild(section);
+                }
+
+                // 3. 跨月翻阅导航
+                var prevMonth = getAdjacentMonth(state.year, state.month, -1);
+                var nextMonth = getAdjacentMonth(state.year, state.month, 1);
+
+                var pager = document.createElement("div");
+                pager.className = "month-pager";
+
+                var prevBtn = document.createElement("button");
+                prevBtn.type = "button";
+                prevBtn.className = "pager-btn";
+                if (prevMonth) {
+                    prevBtn.innerHTML =
+                        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>' +
+                        "<span>" +
+                        prevMonth.year +
+                        "年" +
+                        prevMonth.month +
+                        "月</span>";
+                    prevBtn.addEventListener("click", function () {
+                        selectYearMonth(prevMonth.year, prevMonth.month, true);
+                    });
+                } else {
+                    prevBtn.disabled = true;
+                    prevBtn.innerHTML =
+                        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>' +
+                        "<span>已是归档起点</span>";
+                }
+
+                var nextBtn = document.createElement("button");
+                nextBtn.type = "button";
+                nextBtn.className = "pager-btn";
+                if (nextMonth) {
+                    nextBtn.innerHTML =
+                        "<span>" +
+                        nextMonth.year +
+                        "年" +
+                        nextMonth.month +
+                        "月</span>" +
+                        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
+                    nextBtn.addEventListener("click", function () {
+                        selectYearMonth(nextMonth.year, nextMonth.month, true);
+                    });
+                } else {
+                    nextBtn.disabled = true;
+                    nextBtn.innerHTML =
+                        "<span>已是最新月份</span>" +
+                        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
+                }
+
+                pager.appendChild(prevBtn);
+                pager.appendChild(nextBtn);
+                galleryRoot.appendChild(pager);
+
+                els.viewRoot.appendChild(galleryRoot);
+                initViewer(galleryRoot);
+            }
+
+            function renderInfo() {
+                destroyViewer();
+                els.archiveCount.textContent = "项目说明";
+
+                var wrap = document.createElement("section");
+                wrap.className = "info-view";
+                wrap.setAttribute("aria-label", "项目说明");
+
+                var header = document.createElement("div");
+                header.className = "info-header";
+
+                var title = document.createElement("h2");
+                title.className = "info-title";
+                title.textContent = "项目说明";
+
+                var backBtn = document.createElement("button");
+                backBtn.type = "button";
+                backBtn.className = "btn-secondary";
+                backBtn.innerHTML =
+                    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>' +
+                    "<span>返回壁纸画廊</span>";
+                backBtn.addEventListener("click", function () {
+                    setMode("gallery");
+                });
+
+                header.appendChild(title);
+                header.appendChild(backBtn);
+
+                var list = document.createElement("ol");
+                list.className = "info-steps";
+                INFO_STEPS.forEach(function (text, idx) {
+                    var li = document.createElement("li");
+                    li.className = "info-step";
+                    li.innerHTML =
+                        '<span class="step-num">' +
+                        (idx + 1) +
+                        '</span><p class="step-body">' +
+                        text +
+                        "</p>";
+                    list.appendChild(li);
+                });
+
+                wrap.appendChild(header);
+                wrap.appendChild(list);
+
+                els.viewRoot.innerHTML = "";
+                els.viewRoot.appendChild(wrap);
+            }
+
+            function render() {
+                var isInfo = state.mode === "info";
+                els.infoToggle.setAttribute(
+                    "aria-pressed",
+                    isInfo ? "true" : "false"
+                );
+                els.densitySwitch.hidden = isInfo;
+                renderYearTabs();
+                renderMonthTabs();
+
+                if (isInfo) {
+                    renderInfo();
+                } else {
+                    renderGallery();
+                }
+                syncHash();
+            }
+
+            function selectYearMonth(year, month, scrollTop) {
+                state.mode = "gallery";
+                state.year = year;
+                state.month = month;
+                render();
+                if (scrollTop) {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+            }
+
+            function setMode(mode) {
+                state.mode = mode;
+                render();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            // 主题管理
+            function applyTheme(theme) {
+                document.documentElement.setAttribute("data-theme", theme);
+                var isDark = theme === "dark";
+                els.themeToggle.setAttribute(
+                    "aria-label",
+                    isDark ? "切换为浅色艺廊模式" : "切换为深色暗房模式"
+                );
+                els.themeToggle.title = isDark ? "切换为浅色艺廊模式" : "切换为深色暗房模式";
+            }
+
+            function initTheme() {
+                var saved = null;
+                try {
+                    saved = localStorage.getItem("bing-gallery-theme");
+                } catch (e) { }
+                if (saved === "light" || saved === "dark") {
+                    applyTheme(saved);
+                    return;
+                }
+                var prefersDark =
+                    window.matchMedia &&
+                    window.matchMedia("(prefers-color-scheme: dark)").matches;
+                applyTheme(prefersDark ? "dark" : "light");
+            }
+
+            // 密度管理
+            function applyDensity(cols) {
+                state.cols = cols;
+                document.documentElement.style.setProperty("--grid-cols", String(cols));
+                els.densityBtns.forEach(function (btn) {
+                    btn.setAttribute(
+                        "aria-pressed",
+                        Number(btn.dataset.cols) === cols ? "true" : "false"
+                    );
+                });
+                try {
+                    localStorage.setItem("bing-gallery-cols", String(cols));
+                } catch (e) { }
+            }
+
+            function initDensity() {
+                var saved = null;
+                try {
+                    saved = parseInt(localStorage.getItem("bing-gallery-cols"), 10);
+                } catch (e) { }
+                if (saved === 2 || saved === 3 || saved === 4) {
+                    applyDensity(saved);
+                } else {
+                    applyDensity(3);
+                }
+            }
+
+            // 事件绑定
+            els.yearTabs.addEventListener("click", function (e) {
+                var btn = e.target.closest("button[data-year]");
+                if (!btn) return;
+                var y = parseInt(btn.dataset.year, 10);
+                var m =
+                    state.mode === "gallery" && y === state.year
+                        ? state.month
+                        : getDefaultMonthForYear(y);
+                selectYearMonth(y, m, false);
+            });
+
+            els.monthTabs.addEventListener("click", function (e) {
+                var btn = e.target.closest("button[data-month]");
+                if (!btn) return;
+                var m = parseInt(btn.dataset.month, 10);
+                selectYearMonth(state.year, m, false);
+            });
+
+            els.infoToggle.addEventListener("click", function () {
+                setMode(state.mode === "info" ? "gallery" : "info");
+            });
+
+            els.themeToggle.addEventListener("click", function () {
+                var current = document.documentElement.getAttribute("data-theme");
+                var next = current === "dark" ? "light" : "dark";
+                applyTheme(next);
+                try {
+                    localStorage.setItem("bing-gallery-theme", next);
+                } catch (e) { }
+            });
+
+            els.densityBtns.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    applyDensity(parseInt(btn.dataset.cols, 10));
+                });
+            });
+
+            els.brandHome.addEventListener("click", function (e) {
+                e.preventDefault();
+                selectYearMonth(nowYear, nowMonth, true);
+            });
+
+            els.backToTop.addEventListener("click", function () {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape" && state.mode === "info") {
+                    setMode("gallery");
+                }
+            });
+
+            // 初始化
+            els.archiveSpan.textContent =
+                CONFIG.projectStartDate.replace(/-/g, ".") +
+                " — " +
+                formatDate(today).replace(/-/g, ".");
+
+            initTheme();
+            initDensity();
+            parseInitialHash();
+            render();
+        })();
+    </script>
+</body>
+
 </html>
